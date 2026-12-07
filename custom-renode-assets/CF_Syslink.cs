@@ -81,11 +81,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     receiveFifo.Clear();
                     break;
                 default:
-                    while(receiveFifo.Count > 0)
-                    {
-                        CharReceived?.Invoke((byte)receiveFifo.Dequeue());
-                    }
+                    receiveFifo.Clear();
                     break;
+                // default:
+                //     while(receiveFifo.Count > 0)
+                //     {
+                //         CharReceived?.Invoke((byte)receiveFifo.Dequeue());
+                //     }
+                //     break;
             }
 
             this.Log(LogLevel.Noisy, "Complete data sent back!");

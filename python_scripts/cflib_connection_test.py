@@ -4,16 +4,27 @@ import time
 import threading
 import cflib
 import cflib.crtp
+import logging
 from cflib.crazyflie import Crazyflie
-from tcp_bridge import TcpUdpBridge
 
+from bridge import Bridge
+
+
+logging.basicConfig(
+    format='%(asctime)s.%(msecs)03d %(message)s', 
+    level=logging.INFO,
+    handlers=[
+        logging.FileHandler(filename="logs/cflib.log", mode="w", encoding="utf-8"),
+        logging.StreamHandler()
+    ]
+)
 
 CF_CONNECTED = threading.Event()
 
 
 def connected(link_uri):
     global CF_CONNECTED
-    print(f'Connected to {link_uri}')
+    logging.info(f'Connected to {link_uri}')
     cf.commander.send_setpoint(0, 0, 0, 0) 
     CF_CONNECTED.set()
     
@@ -22,7 +33,7 @@ def disconnected(link_uri):
     global CF_CONNECTED
     CF_CONNECTED.clear()
     cf.commander.send_setpoint(0, 0, 0, 0) 
-    print(f'Disconnected from {link_uri}')
+    logging.info(f'Disconnected from {link_uri}')
 
 
 if __name__ == '__main__':
@@ -33,19 +44,18 @@ if __name__ == '__main__':
     cf = Crazyflie(rw_cache='./cache')
     cf.connected.add_callback(connected)
     cf.disconnected.add_callback(disconnected)
-    cf.packet_received.add_callback(lambda packet: print(f'Paquet reçu : {packet}'))
+    cf.packet_received.add_callback(lambda packet: logging.info(f'cflib: Packet received: {packet}'))
 
-    bridge = TcpUdpBridge()
+    bridge = Bridge()
     bridge.start()
-
-    print(f'Connecting to {URI}')
+    time.sleep(2)
     cf.open_link(URI)
     try:
-        if CF_CONNECTED.wait(timeout=60):
-            cf.commander.send_setpoint(0, 0, 0, 0)   # déverrouille la poussée
-            for _ in range(50):
+        if CF_CONNECTED.wait(timeout=5):
+            cf.commander.send_setpoint(0, 0, 0, 0)
+            for _ in range(300):
                 cf.commander.send_setpoint(0, 0, 0, 10000)
-                time.sleep(0.02)
+                time.sleep(0.04)
     finally:
         cf.close_link()
         bridge.stop()
