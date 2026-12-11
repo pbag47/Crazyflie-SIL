@@ -6,7 +6,7 @@ include @custom-renode-assets/STM32F4_I2C.cs
 include @custom-renode-assets/STM32_Basic_Timer.cs 
 include @custom-renode-assets/STM32_PWMTimer.cs
 include @custom-renode-assets/EEPROM_24AA64.cs 
-include @custom-renode-assets/CF_Syslink.cs 
+include @custom-renode-assets/nRF-UDP.cs 
 include @custom-renode-assets/BMI088_Gyroscope.cs 
 include @custom-renode-assets/BMI088_Accelerometer.cs 
 include @custom-renode-assets/BMP388.cs 
@@ -33,7 +33,11 @@ connector Connect sysbus.usart6 nRF
 
 sysbus.otp WriteString 0x7800 "0;CF21"  # Should be written during production
 sysbus.i2c3 LowerImmediately true
+
+logLevel -1 console sysbus.nrf
+
 sysbus.i2c3.bmi_gyro FeedGyroSamplesLooped @data/gyro_values.txt 1000  # Data samples required to pass initialization and test
+sysbus.nrf StartUdpRadioLink "localhost" 3458
 
 showAnalyzer sysbus.usart3
 

@@ -31,7 +31,7 @@ ledRR: Miscellaneous.LED @ gpioPortC
 
 eeprom: Miscellaneous.EEPROM_24AA64 @ i2c1 0x50
 
-nrf: Miscellaneous.CF_Syslink @ sysbus <0x40005000, +0x400>
+nrf: Miscellaneous.NRF51 @ sysbus <0x40005000, +0x400>
 
 bmi_gyro: Sensors.BMI088_Gyroscope @ i2c3 0x69
     Int3 -> exti@14

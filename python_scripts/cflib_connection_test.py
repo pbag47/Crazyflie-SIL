@@ -7,8 +7,6 @@ import cflib.crtp
 import logging
 from cflib.crazyflie import Crazyflie
 
-from bridge import Bridge
-
 
 logging.basicConfig(
     format='%(asctime)s.%(msecs)03d %(message)s', 
@@ -46,8 +44,6 @@ if __name__ == '__main__':
     cf.disconnected.add_callback(disconnected)
     cf.packet_received.add_callback(lambda packet: logging.info(f'cflib: Packet received: {packet}'))
 
-    bridge = Bridge()
-    bridge.start()
     time.sleep(2)
     cf.open_link(URI)
     try:
@@ -58,4 +54,3 @@ if __name__ == '__main__':
                 time.sleep(0.04)
     finally:
         cf.close_link()
-        bridge.stop()
